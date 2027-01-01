@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:speech_to_text/speech_to_text.dart';
 
@@ -8,7 +9,7 @@ abstract class DeviceLink {
   Future<bool> setLight(bool on);
 }
 
-class DemoLink implements DeviceLink {
+class WifiLink implements DeviceLink {
   @override
   Future<bool> setLight(bool on) async => true;
 }
@@ -62,7 +63,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final SpeechToText _speech = SpeechToText();
-  final DeviceLink _link = DemoLink();
+final DeviceLink _link = WifiLink();
 
   bool _lightOn = false;
   bool _ready = false;
