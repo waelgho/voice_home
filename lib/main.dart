@@ -4,14 +4,30 @@ import 'package:speech_to_text/speech_to_text.dart';
 
 void main() => runApp(const VoiceHomeApp());
 
-/// طبقة الاتصال: نستبدل التنفيذ التجريبي لاحقاً ببلوتوث أو واي فاي.
 abstract class DeviceLink {
   Future<bool> setLight(bool on);
 }
 
 class WifiLink implements DeviceLink {
+  static const String ip = '192.168.1.200';
+
   @override
-  Future<bool> setLight(bool on) async => true;
+  Future<bool> setLight(bool on) async {
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 3);
+    try {
+      final path = on ? 'on' : 'off';
+      final request = await client.getUrl(Uri.parse('http://$ip/$path'));
+      final response =
+          await request.close().timeout(const Duration(seconds: 3));
+      await response.drain<void>();
+      return response.statusCode == 200;
+    } catch (_) {
+      return false;
+    } finally {
+      client.close(force: true);
+    }
+  }
 }
 
 /// ترجع true للتشغيل، false للإطفاء، null إذا لم يُفهم الأمر.
@@ -24,7 +40,6 @@ bool? parseCommand(String text) {
   final words = clean.split(RegExp(r'\s+')).toSet();
   bool has(List<String> list) => list.any(words.contains);
 
-  // النفي: لا ننفذ شيئاً
   if (has(['لا', 'ما'])) return null;
 
   const targets = [
@@ -63,7 +78,7 @@ class HomePage extends StatefulWidget {
 
 class _HomePageState extends State<HomePage> {
   final SpeechToText _speech = SpeechToText();
-final DeviceLink _link = WifiLink();
+  final DeviceLink _link = WifiLink();
 
   bool _lightOn = false;
   bool _ready = false;
@@ -133,7 +148,7 @@ final DeviceLink _link = WifiLink();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('التحكم الصوتي (تجريبي)')),
+      appBar: AppBar(title: const Text('التحكم الصوتي')),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
